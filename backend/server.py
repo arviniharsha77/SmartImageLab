@@ -3,7 +3,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import base64, io, json, pathlib, webbrowser, threading
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps
-from math_engine import analyze, transform, compress
+try:
+    from .math_engine import analyze, transform, compress
+except ImportError:
+    from math_engine import analyze, transform, compress
 
 ROOT=pathlib.Path(__file__).resolve().parent.parent / "frontend"
 MAX_BYTES=12*1024*1024
