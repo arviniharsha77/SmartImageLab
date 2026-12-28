@@ -1137,13 +1137,13 @@
     </div>
 
     <div class="dl-row">
-      <a id="download-transform" class="download outline" download="transformed.jpg" hidden>
+      <a id="download-transform" class="download outline" download="transformed.jpg" title="Download transformed image in color (JPEG)" hidden>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Transformed
       </a>
-      <a id="download-compress" class="download solid" download="compressed.jpg" hidden>
+      <a id="download-compress" class="download solid" download="compressed.jpg" title="Download compressed image in color (JPEG)" hidden>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Save JPEG
+        Save Color JPEG
       </a>
     </div>
   </aside>
@@ -1314,12 +1314,12 @@ async function run() {
     const m = r.math, c = r.compression;
     const qual = c.output_quality != null ? c.output_quality : 65;
 
-    /* Images */
+    /* Images (grayscale previews; downloads use color RGB JPEGs) */
     $('original').src = r.original_image;
     $('original-grid').src = r.original_image;
     $('compressed').src = r.compressed_image;
     $('compressed-grid').src = r.compressed_image;
-    $('download-compress').href = r.compressed_image;
+    $('download-compress').href = r.compressed_color_image || r.compressed_image;
     $('download-compress').hidden = false;
 
     if (r.transformed_image) {
@@ -1327,7 +1327,7 @@ async function run() {
       $('transformed').hidden = false;
       $('transformed-grid').src = r.transformed_image;
       $('transformed-grid').hidden = false;
-      $('download-transform').href = r.transformed_image;
+      $('download-transform').href = r.transformed_color_image || r.transformed_image;
       $('download-transform').hidden = false;
       const tNote = 'Nearest-neighbour sampling; edges can crop.';
       $('transform-note').textContent = tNote;
