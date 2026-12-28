@@ -113,8 +113,9 @@ def analyze(A):
     return data
 
 def transform(pixels,A):
-    """Inverse mapping on fixed canvas, centered coordinates; nearest neighbour."""
-    A=np.asarray(A,float); h,w=pixels.shape
+    """Inverse mapping on fixed canvas, centered coordinates; nearest neighbour.
+    Supports both 2D grayscale (h, w) and 3D color (h, w, c) arrays."""
+    A=np.asarray(A,float); h,w=pixels.shape[:2]
     a,b,c,d=A.ravel(); det=a*d-b*c
     if abs(det)<EPS: return None
     inv=np.array([[d,-b],[-c,a]])/det
@@ -122,6 +123,10 @@ def transform(pixels,A):
     q=inv@np.stack([x.ravel()-cx,cy-y.ravel()])
     sx=np.rint(q[0]+cx).astype(int); sy=np.rint(cy-q[1]).astype(int)
     valid=(sx>=0)&(sx<w)&(sy>=0)&(sy<h)
+    if pixels.ndim==3:
+        out=np.zeros((h*w,pixels.shape[2]),dtype=np.uint8)
+        out[valid]=pixels[sy[valid],sx[valid]]
+        return out.reshape(h,w,pixels.shape[2])
     out=np.zeros(h*w,dtype=np.uint8); out[valid]=pixels[sy[valid],sx[valid]]
     return out.reshape(h,w)
 
@@ -137,3 +142,15 @@ def compress(pixels,k,decomposition=None):
         "mse":float(np.mean((pixels.astype(float)-preview.astype(float))**2)),
         "energy":float(100*np.sum(s[:k]**2)/np.sum(s**2)) if np.sum(s**2)>0 else 100.,
         "singular_values":s[:min(50,len(s))].tolist()}
+
+def compress_color(rgb_pixels,k,decompositions=None):
+    """Apply rank-k SVD reconstruction to each RGB channel independently."""
+    channels=[]
+    for i in range(rgb_pixels.shape[2]):
+        ch=rgb_pixels[:,:,i]
+        decomp=None if decompositions is None else decompositions[i]
+        U,s,Vt=np.linalg.svd(ch.astype(float),full_matrices=False) if decomp is None else decomp
+        kk=max(1,min(int(k),len(s)))
+        rec=(U[:,:kk]*s[:kk])@Vt[:kk,:]
+        channels.append(np.clip(np.rint(rec),0,255).astype(np.uint8))
+    return np.stack(channels,axis=2)
