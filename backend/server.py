@@ -1,6 +1,7 @@
 """Run: python server.py. Local-only browser application."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import base64, io, json, pathlib, webbrowser, threading
+from urllib.parse import urlsplit
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps
 try:
@@ -193,12 +194,16 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status); self.send_header("Content-Type",content_type)
         self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
     def do_GET(self):
-        if self.path in ("/","/index.html"):
+        path=urlsplit(self.path).path
+        if path in ("/","/index.html"):
             self.reply(200,(ROOT/"index.html").read_bytes(),"text/html; charset=utf-8")
+        elif path=="/favicon.ico":
+            self.send_response(204); self.end_headers()
         else:self.reply(404,b"Not found","text/plain")
     def do_POST(self):
         try:
-            if self.path!="/analyze":return self.reply(404,b"Not found","text/plain")
+            path=urlsplit(self.path).path
+            if path not in ("/analyze","/analyze/","/api/analyze"):return self.reply(404,b"Not found","text/plain")
             n=int(self.headers.get("Content-Length","0"))
             if not 0<n<17*1024*1024: raise ValueError("Invalid request size")
             req=json.loads(self.rfile.read(n))
