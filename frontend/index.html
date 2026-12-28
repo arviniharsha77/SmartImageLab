@@ -1,0 +1,1424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Image Lab</title>
+<style>
+  :root {
+    --bg: #050a14;
+    --bg-glow: radial-gradient(900px 420px at 18% -8%, rgba(0, 119, 255, .14), transparent 65%),
+               radial-gradient(700px 360px at 85% 0%, rgba(16, 201, 126, .10), transparent 65%);
+    --panel: #0a1220;
+    --panel-2: #0d1729;
+    --panel-3: #101d33;
+    --border: #1a2942;
+    --border-strong: #273c5f;
+    --text: #f1f5fb;
+    --muted: #8ea3c1;
+    --dim: #667b99;
+    --blue: #0e86ff;
+    --blue-light: #4aa8ff;
+    --green: #10c97e;
+    --green-light: #2ee69c;
+    --amber: #f5b041;
+    --purple: #a78bfa;
+    --rose: #f45d8b;
+    --grad: linear-gradient(90deg, #0077ff 0%, #10c97e 100%);
+    --grad-blue: linear-gradient(90deg, #0066e0 0%, #1692ff 100%);
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg-glow), var(--bg);
+    color: var(--text);
+    font: 14.5px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(5, 10, 20, .82);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #0077ff, #10c97e);
+    color: #04131c;
+    font-size: 24px;
+    font-weight: 900;
+    box-shadow: 0 0 24px rgba(16, 201, 126, .28);
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+  }
+  .brand h1 span { color: var(--green-light); }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    background: var(--panel-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, transform .1s;
+    text-decoration: none;
+  }
+  .pill-btn:hover { border-color: var(--blue-light); background: var(--panel-3); }
+  .local-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(16, 201, 126, .12);
+    border: 1px solid rgba(16, 201, 126, .28);
+    color: var(--green-light);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* 3-column shell */
+  .app {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 20px 22px 28px;
+    display: grid;
+    grid-template-columns: 214px minmax(0, 1fr) 316px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* Left Navigation Sidebar */
+  .sidebar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    position: sticky;
+    top: 94px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 0;
+    background: transparent;
+    color: #c8d6eb;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+    width: 100%;
+    text-align: left;
+  }
+  .nav-item svg { width: 17px; height: 17px; flex-shrink: 0; opacity: .9; }
+  .nav-item:hover { background: var(--panel-3); color: var(--text); }
+  .nav-item.active {
+    background: var(--grad-blue);
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(0, 119, 255, .28);
+  }
+  .sidebar-card {
+    margin-top: 12px;
+    padding: 15px 13px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(16, 201, 126, .08), rgba(10, 18, 32, .6));
+    border: 1px solid rgba(16, 201, 126, .22);
+    text-align: center;
+  }
+  .sidebar-card .orb {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 9px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(16, 201, 126, .14);
+    color: var(--green-light);
+  }
+  .sidebar-card h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: var(--green-light);
+  }
+  .sidebar-card ul {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+    text-align: left;
+    font-size: 12px;
+    color: var(--muted);
+    display: grid;
+    gap: 5px;
+  }
+  .sidebar-card li::before {
+    content: "✓";
+    color: var(--green-light);
+    font-weight: 800;
+    margin-right: 7px;
+  }
+  .sample-mini-btn {
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--green);
+    color: #031f14;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: filter .15s;
+  }
+  .sample-mini-btn:hover { filter: brightness(1.08); }
+
+  /* Center Stage */
+  .stage {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    min-width: 0;
+  }
+
+  /* Compact horizontal dropzone */
+  .dropzone {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border: 1.5px dashed #2a4063;
+    border-radius: 11px;
+    background: linear-gradient(90deg, rgba(14, 134, 255, .06), rgba(16, 201, 126, .04));
+    padding: 10px 15px;
+    cursor: pointer;
+    transition: border-color .18s, background .18s, box-shadow .18s;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--blue-light);
+    background: linear-gradient(90deg, rgba(14, 134, 255, .13), rgba(16, 201, 126, .07));
+    box-shadow: 0 0 0 3px rgba(14, 134, 255, .12);
+  }
+  .dz-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+  .dropzone .cloud-icon {
+    width: 34px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+  .dz-text { min-width: 0; }
+  .dropzone .prompt {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0;
+    line-height: 1.3;
+  }
+  .dropzone .link {
+    color: var(--blue-light);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-weight: 700;
+  }
+  .dropzone .hint {
+    margin: 1px 0 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.25;
+  }
+  #upload {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .upload-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+  }
+  .upload-btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 7px 13px;
+    background: var(--grad);
+    color: #031521;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: filter .15s;
+  }
+  .upload-btn:hover { filter: brightness(1.08); }
+  .file-name {
+    font-size: 11.5px;
+    color: var(--muted);
+    max-width: 155px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Comparison slider card */
+  .compare-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .compare-header h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .view-tabs {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 9px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    gap: 3px;
+  }
+  .view-tab {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .view-tab.active {
+    background: var(--blue);
+    color: #ffffff;
+  }
+
+  .compare-stage {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    background: #04080f;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    overflow: hidden;
+    user-select: none;
+    touch-action: none;
+    cursor: ew-resize;
+  }
+  .compare-stage img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    background: #04080f;
+  }
+  .compare-stage img.after {
+    clip-path: inset(0 0 0 50%);
+  }
+  .compare-badge {
+    position: absolute;
+    top: 12px;
+    z-index: 4;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .01em;
+    pointer-events: none;
+  }
+  .compare-badge.left {
+    left: 12px;
+    background: rgba(15, 24, 40, .82);
+    color: #e9f1fc;
+    border: 1px solid rgba(255, 255, 255, .14);
+    backdrop-filter: blur(6px);
+  }
+  .compare-badge.right {
+    right: 12px;
+    background: rgba(16, 201, 126, .92);
+    color: #032116;
+  }
+  .compare-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    background: rgba(255, 255, 255, .92);
+    box-shadow: 0 0 12px rgba(0, 0, 0, .75);
+    z-index: 5;
+    transform: translateX(-1px);
+    pointer-events: none;
+  }
+  .compare-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #0b1628;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    font-weight: 900;
+    transform: translate(-50%, -50%);
+    z-index: 6;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .55);
+    pointer-events: none;
+  }
+  .compare-stage:focus-visible {
+    outline: 2px solid var(--blue-light);
+    outline-offset: 2px;
+  }
+
+  /* Optional 3-Up Grid View */
+  .side-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .side-grid[hidden], .compare-stage[hidden] { display: none; }
+  .mini-preview {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .mini-preview h3 { margin: 0; font-size: 13px; color: #c7d9f2; }
+  .mini-preview img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background: #04080f;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .mini-preview small { font-size: 11.5px; color: var(--muted); }
+
+  /* Size summary strip (matching screenshot's bottom bar) */
+  .size-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 14px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .size-cell {
+    padding: 16px 14px;
+    text-align: center;
+    min-width: 0;
+  }
+  .size-cell + .size-cell { border-left: 1px solid var(--border); }
+  .size-cell .lbl {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    display: block;
+  }
+  .size-cell strong {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+    display: block;
+    color: var(--text);
+  }
+  .size-cell strong.pos { color: var(--green-light); }
+  .size-cell strong.warn { color: var(--amber); }
+  .size-cell .sub {
+    display: block;
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--dim);
+    line-height: 1.35;
+  }
+
+  /* Transform + Singular Values two-column row */
+  .sub-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 18px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 16.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .card h2 .tag {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(14, 134, 255, .14);
+    color: var(--blue-light);
+    border: 1px solid rgba(14, 134, 255, .28);
+  }
+  .transform-box {
+    background: #04080f;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    margin-bottom: 10px;
+  }
+  .transform-box img {
+    width: 100%;
+    height: 195px;
+    object-fit: contain;
+    display: block;
+    border-radius: 6px;
+  }
+  .muted-note {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .dims-line {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .graph {
+    height: 195px;
+    display: flex;
+    gap: 3px;
+    align-items: flex-end;
+    background: #04080f;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .bar {
+    flex: 1;
+    min-width: 2px;
+    border-radius: 3px 3px 0 0;
+    background: linear-gradient(180deg, var(--green-light), var(--blue));
+    transition: opacity .2s;
+  }
+
+  /* Right Controls Column */
+  .controls {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    position: sticky;
+    top: 94px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .slider-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 13.5px;
+    margin-bottom: 8px;
+  }
+  .slider-head .val {
+    color: var(--blue-light);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type=range] {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: #1a2a44;
+    outline: none;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+  .slider-sub {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--dim);
+    margin-top: 5px;
+  }
+
+  .optimize-btn {
+    width: 100%;
+    border: 0;
+    border-radius: 11px;
+    padding: 13px 16px;
+    background: var(--grad);
+    color: #ffffff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .01em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(0, 140, 220, .28);
+    transition: filter .15s, transform .1s;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .22);
+  }
+  .optimize-btn:hover { filter: brightness(1.07); }
+  .optimize-btn:active { transform: translateY(1px); }
+  .optimize-btn:disabled { opacity: .6; cursor: wait; }
+
+  .status {
+    min-height: 18px;
+    font-size: 12px;
+    color: var(--green-light);
+    text-align: center;
+    margin-top: -6px;
+  }
+  .status.error { color: #ff8c8c; }
+
+  .ctrl-group label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #c7d9f2;
+    margin: 0 0 6px;
+  }
+  input[type=number], select {
+    width: 100%;
+    background: #060d1a;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    padding: 9px 10px;
+    border-radius: 9px;
+    font: inherit;
+    font-size: 13.5px;
+    transition: border-color .15s;
+  }
+  input[type=number]:focus, select:focus {
+    outline: none;
+    border-color: var(--blue-light);
+    box-shadow: 0 0 0 3px rgba(14, 134, 255, .15);
+  }
+  .matrix {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .target-row {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+  .target-row input { flex: 1; min-width: 0; }
+  .target-fit-btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 9px 12px;
+    background: var(--blue);
+    color: #fff;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .target-fit-btn:hover { filter: brightness(1.1); }
+  .target-clear-btn {
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 9px 10px;
+    background: var(--panel-2);
+    color: var(--muted);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .target-clear-btn:hover { color: var(--text); border-color: var(--blue-light); }
+  .target-note {
+    font-size: 11.5px;
+    color: var(--green-light);
+    margin-top: 5px;
+    min-height: 15px;
+  }
+  .target-note.warn { color: var(--amber); }
+
+  /* Feature / Live Metric Cards (matching right side of screenshot) */
+  .stat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .stat-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+  }
+  .stat-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .stat-icon.green { background: rgba(16, 201, 126, .15); color: var(--green-light); }
+  .stat-icon.blue { background: rgba(14, 134, 255, .16); color: var(--blue-light); }
+  .stat-icon.purple { background: rgba(167, 139, 250, .16); color: var(--purple); }
+  .stat-icon.amber { background: rgba(245, 176, 65, .16); color: var(--amber); }
+  .stat-icon.rose { background: rgba(244, 93, 139, .16); color: var(--rose); }
+  .stat-body { min-width: 0; flex: 1; }
+  .stat-body b {
+    display: block;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.25;
+  }
+  .stat-body span {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-val {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  /* Bottom dual download row */
+  .dl-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    padding-top: 4px;
+  }
+  a.download {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 10px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: filter .15s, border-color .15s;
+    text-align: center;
+  }
+  a.download.outline {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+  }
+  a.download.outline:hover { border-color: var(--blue-light); }
+  a.download.solid {
+    background: var(--green);
+    color: #032116;
+    border: 1px solid var(--green);
+  }
+  a.download.solid:hover { filter: brightness(1.08); }
+  a.download[hidden] { display: none; }
+
+  /* Math modules */
+  details {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 13px 15px;
+    margin: 9px 0;
+    background: var(--panel-2);
+    transition: border-color .15s;
+  }
+  details[open] { border-color: var(--border-strong); }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--text);
+    font-size: 14px;
+  }
+  summary:hover { color: var(--blue-light); }
+  details p { margin: 10px 0 6px; color: var(--muted); font-size: 13px; }
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #bfe4ff;
+    background: #04080f;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px;
+    font-size: 12.5px;
+    margin: 8px 0 0;
+  }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; margin-top: 8px; }
+  td, th { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+  th { color: var(--blue-light); font-weight: 700; }
+  .scroll { overflow-x: auto; }
+
+  footer {
+    text-align: center;
+    padding: 14px 24px 26px;
+    color: var(--dim);
+    font-size: 12px;
+  }
+
+  /* Responsive */
+  @media (max-width: 1180px) {
+    .app { grid-template-columns: minmax(0, 1fr) 300px; }
+    .sidebar { display: none; }
+  }
+  @media (max-width: 900px) {
+    header { padding: 14px 18px; }
+    .local-chip { display: none; }
+    .app { grid-template-columns: 1fr; padding: 14px; }
+    .controls { position: static; }
+    .sub-grid { grid-template-columns: 1fr; }
+    .compare-stage { height: 290px; }
+  }
+  @media (max-width: 720px) {
+    .dropzone { flex-direction: column; align-items: stretch; gap: 10px; }
+    .upload-row { justify-content: space-between; }
+    .file-name { max-width: 60%; }
+  }
+  @media (max-width: 560px) {
+    .size-strip { grid-template-columns: 1fr; }
+    .size-cell + .size-cell { border-left: 0; border-top: 1px solid var(--border); }
+    .side-grid { grid-template-columns: 1fr; }
+    .brand p { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">∑</div>
+    <div>
+      <h1>Smart Image <span>LAB</span></h1>
+      <p>Linear Algebra Essentials · Image transformation &amp; SVD compression</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span class="local-chip">● 100% Local</span>
+    <button type="button" class="pill-btn" id="header-sample">Sample Image</button>
+    <a class="pill-btn" href="#modules-section">10 Modules</a>
+  </div>
+</header>
+
+<div class="app">
+  <!-- Left Navigation -->
+  <nav class="sidebar" aria-label="Workspace sections">
+    <a class="nav-item active" href="#workspace-section" data-nav="workspace-section">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Compress &amp; View
+    </a>
+    <a class="nav-item" href="#transform-section" data-nav="transform-section">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Transform Matrix
+    </a>
+    <a class="nav-item" href="#spectrum-section" data-nav="spectrum-section">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-6"/></svg>
+      Singular Values
+    </a>
+    <a class="nav-item" href="#modules-section" data-nav="modules-section">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Math Analysis
+    </a>
+
+    <div class="sidebar-card">
+      <div class="orb">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h3>Built-in Lab Engine</h3>
+      <ul>
+        <li>Zero cloud uploads</li>
+        <li>Live SVD rank slider</li>
+        <li>2×2 matrix transforms</li>
+        <li>Exact JPEG byte sizes</li>
+      </ul>
+      <button type="button" class="sample-mini-btn" id="sample">Use Sample Image</button>
+    </div>
+  </nav>
+
+  <!-- Center Main Stage -->
+  <main class="stage">
+    <section class="card" id="workspace-section">
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload an image">
+        <input id="upload" type="file" accept="image/png,image/jpeg,image/webp,image/bmp">
+        <div class="dz-left">
+          <svg class="cloud-icon" viewBox="0 0 64 52" fill="none">
+            <path d="M18 42h30a12 12 0 0 0 2-23.8A16 16 0 0 0 19.5 13 13 13 0 0 0 18 42Z" stroke="#228dff" stroke-width="3.6" stroke-linejoin="round"/>
+            <path d="M32 39V22m0 0-7 7m7-7 7 7" stroke="#10c97e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="dz-text">
+            <p class="prompt">Drag &amp; drop image or <span class="link">click to upload</span></p>
+            <p class="hint">PNG, JPG, WEBP, BMP · Max 12 MB</p>
+          </div>
+        </div>
+        <div class="upload-row">
+          <span class="file-name" id="file-name">Geometric sample</span>
+          <button type="button" class="upload-btn" id="pick-btn">Choose File</button>
+        </div>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <div class="compare-header">
+          <h2>Image Comparison</h2>
+          <div class="view-tabs" role="tablist" aria-label="Preview layout">
+            <button type="button" class="view-tab active" data-view="split">Split Slider</button>
+            <button type="button" class="view-tab" data-view="grid">Side-by-Side</button>
+          </div>
+        </div>
+
+        <div class="compare-stage" id="compare-stage" tabindex="0" role="slider" aria-label="Compare original and compressed image" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <img id="original" alt="Original grayscale image">
+          <img id="compressed" class="after" alt="SVD compressed image">
+          <span class="compare-badge left">Original</span>
+          <span class="compare-badge right" id="compressed-badge">Compressed</span>
+          <div class="compare-divider" id="compare-divider"></div>
+          <div class="compare-handle" id="compare-handle">↔</div>
+        </div>
+
+        <div class="side-grid" id="side-grid" hidden>
+          <div class="mini-preview">
+            <h3>Original grayscale</h3>
+            <img id="original-grid" alt="Original grayscale image">
+            <small id="dims-grid">—</small>
+          </div>
+          <div class="mini-preview">
+            <h3>Transformed image</h3>
+            <img id="transformed-grid" alt="Transformed image">
+            <small id="transform-note-grid">—</small>
+          </div>
+          <div class="mini-preview">
+            <h3>Compressed image</h3>
+            <img id="compressed-grid" alt="Compressed image">
+            <small id="compress-note-grid">—</small>
+          </div>
+        </div>
+
+        <div class="size-strip">
+          <div class="size-cell">
+            <span class="lbl">Actual Size (JPEG)</span>
+            <strong id="actual-size">—</strong>
+            <span class="sub" id="actual-size-sub"></span>
+          </div>
+          <div class="size-cell">
+            <span class="lbl">Compressed Size (JPEG)</span>
+            <strong id="compressed-size">—</strong>
+            <span class="sub" id="compressed-size-sub"></span>
+          </div>
+          <div class="size-cell">
+            <span class="lbl">Compression</span>
+            <strong id="file-reduction">—</strong>
+            <span class="sub" id="file-reduction-sub"></span>
+          </div>
+        </div>
+        <p class="dims-line" id="dims"></p>
+      </div>
+    </section>
+
+    <div class="sub-grid">
+      <section class="card" id="transform-section">
+        <h2>Transformed Image <span class="tag" id="matrix-tag">2 × 2 Matrix</span></h2>
+        <div class="transform-box">
+          <img id="transformed" alt="Transformed image">
+        </div>
+        <p class="muted-note" id="transform-note">Centered coordinate mapping</p>
+      </section>
+
+      <section class="card" id="spectrum-section">
+        <h2>Singular Values <span class="tag">Top 50 σ</span></h2>
+        <div class="graph" id="graph" aria-label="Graph of singular values"></div>
+        <p class="muted-note" id="storage">Brighter bars indicate retained SVD components.</p>
+      </section>
+    </div>
+
+    <section class="card" id="modules-section">
+      <h2>Mathematical Analysis <span class="tag">All 10 Modules</span></h2>
+      <div id="results"></div>
+    </section>
+  </main>
+
+  <!-- Right Control Panel -->
+  <aside class="controls">
+    <div>
+      <div class="slider-head">
+        <span>SVD Retained Components</span>
+        <span class="val">k = <span id="ktext">12</span></span>
+      </div>
+      <input id="rank" type="range" min="1" max="192" value="12" aria-label="SVD retained components">
+      <div class="slider-sub">
+        <span>Smaller / fewer details</span>
+        <span id="kmax">Max 192</span>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <label for="target-kb">Custom Target Size (KB)</label>
+      <div class="target-row">
+        <input id="target-kb" type="number" min="0.5" max="12000" step="0.5" placeholder="e.g. 5 (optional)">
+        <button type="button" class="target-fit-btn" id="fit-target">Fit</button>
+        <button type="button" class="target-clear-btn" id="clear-target" title="Clear target size">×</button>
+      </div>
+      <div id="target-note" class="target-note"></div>
+    </div>
+
+    <button type="button" class="optimize-btn" id="run">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Optimize &amp; Analyze
+    </button>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <div class="ctrl-group">
+      <label for="preset">Transformation Preset</label>
+      <select id="preset">
+        <option value="reciprocal">Reciprocal matrix</option>
+        <option value="identity">Identity</option>
+        <option value="rotate">90° rotation</option>
+        <option value="scale">Scale × 1.5</option>
+        <option value="reflect">Reflection</option>
+        <option value="singular">Singular matrix</option>
+        <option value="custom">Custom matrix</option>
+      </select>
+    </div>
+
+    <div class="ctrl-group">
+      <label>Matrix A</label>
+      <div class="matrix">
+        <input aria-label="a11" type="number" id="a" value="2" step=".25" min="-20" max="20">
+        <input aria-label="a12" type="number" id="b" value="1" step=".25" min="-20" max="20">
+        <input aria-label="a21" type="number" id="c" value="1" step=".25" min="-20" max="20">
+        <input aria-label="a22" type="number" id="d" value="1" step=".25" min="-20" max="20">
+      </div>
+    </div>
+
+    <div class="stat-list">
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div class="stat-body">
+          <b>Retained SVD Energy</b>
+          <span>Signal kept in rank-k matrix</span>
+        </div>
+        <span class="stat-val" id="energy">—</span>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </div>
+        <div class="stat-body">
+          <b>Factor Reduction</b>
+          <span>Matrix values saved</span>
+        </div>
+        <span class="stat-val" id="reduction">—</span>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M12 8v8"/></svg>
+        </div>
+        <div class="stat-body">
+          <b>Determinant</b>
+          <span>Area scaling factor of A</span>
+        </div>
+        <span class="stat-val" id="det">—</span>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon amber">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        </div>
+        <div class="stat-body">
+          <b>Rank / Nullity</b>
+          <span>Dimension of range &amp; kernel</span>
+        </div>
+        <span class="stat-val" id="rn">—</span>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon rose">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="stat-body">
+          <b>Pixel MSE</b>
+          <span>Mean squared reconstruction error</span>
+        </div>
+        <span class="stat-val" id="mse-val">—</span>
+      </div>
+    </div>
+
+    <div class="dl-row">
+      <a id="download-transform" class="download outline" download="transformed.jpg" hidden>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Transformed
+      </a>
+      <a id="download-compress" class="download solid" download="compressed.jpg" hidden>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Save JPEG
+      </a>
+    </div>
+  </aside>
+</div>
+
+<footer>Runs locally on your computer. Images are resized to at most 256 × 256 for fast analysis. All outputs are encoded as JPEG with SVD matrix factor reduction shown alongside exact JPEG file sizes.</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let image = null;
+let splitPct = 50;
+
+const presets = {
+  reciprocal: [2, 1, 1, 1],
+  identity: [1, 0, 0, 1],
+  rotate: [0, -1, 1, 0],
+  scale: [1.5, 0, 0, 1.5],
+  reflect: [-1, 0, 0, 1],
+  singular: [1, 2, 2, 4]
+};
+const ids = ['a', 'b', 'c', 'd'];
+const n = v => Number.isFinite(v) ? Number(v.toFixed(6)).toString() : '—';
+const fmtBytes = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(2) + ' KB' : (b / 1048576).toFixed(2) + ' MB';
+const arr = a => Array.isArray(a) ? '[' + a.map(x => Array.isArray(x) ? arr(x) : typeof x === 'number' ? n(x) : x).join(', ') + ']' : String(a);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const card = (title, body, open = false) => '<details ' + (open ? 'open' : '') + '><summary>' + title + '</summary>' + body + '</details>';
+const pre = s => '<pre>' + esc(s) + '</pre>';
+const p = s => '<p>' + esc(s) + '</p>';
+
+/* Navigation active highlight */
+document.querySelectorAll('.nav-item').forEach(link => {
+  link.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    link.classList.add('active');
+  });
+});
+
+/* View tabs: Split Slider vs Side-by-Side */
+document.querySelectorAll('.view-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const isSplit = tab.dataset.view === 'split';
+    $('compare-stage').hidden = !isSplit;
+    $('side-grid').hidden = isSplit;
+  });
+});
+
+/* Split comparison slider */
+function setSplit(pct) {
+  splitPct = Math.max(0, Math.min(100, pct));
+  $('compressed').style.clipPath = 'inset(0 0 0 ' + splitPct + '%)';
+  $('compare-divider').style.left = splitPct + '%';
+  $('compare-handle').style.left = splitPct + '%';
+  $('compare-stage').setAttribute('aria-valuenow', Math.round(splitPct));
+}
+let dragging = false;
+function updateFromClientX(clientX) {
+  const rect = $('compare-stage').getBoundingClientRect();
+  if (!rect.width) return;
+  setSplit(((clientX - rect.left) / rect.width) * 100);
+}
+$('compare-stage').addEventListener('pointerdown', e => {
+  dragging = true;
+  $('compare-stage').setPointerCapture(e.pointerId);
+  updateFromClientX(e.clientX);
+});
+$('compare-stage').addEventListener('pointermove', e => {
+  if (dragging) updateFromClientX(e.clientX);
+});
+['pointerup', 'pointercancel'].forEach(ev => $('compare-stage').addEventListener(ev, () => { dragging = false; }));
+$('compare-stage').addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') setSplit(splitPct - 4);
+  if (e.key === 'ArrowRight') setSplit(splitPct + 4);
+});
+setSplit(50);
+
+/* File loading & drag-and-drop */
+function loadFile(f) {
+  if (!f) return;
+  if (!f.type.startsWith('image/')) {
+    $('status').className = 'status error';
+    $('status').textContent = 'Please select a valid image file.';
+    return;
+  }
+  if (f.size > 12 * 1024 * 1024) {
+    $('status').className = 'status error';
+    $('status').textContent = 'Use an image below 12 MB.';
+    return;
+  }
+  $('file-name').textContent = f.name + ' (' + fmtBytes(f.size) + ')';
+  const reader = new FileReader();
+  reader.onload = () => { image = reader.result; run(); };
+  reader.readAsDataURL(f);
+}
+
+$('dropzone').addEventListener('click', e => {
+  if (e.target === $('upload')) return;
+  $('upload').click();
+});
+$('pick-btn').addEventListener('click', e => {
+  e.stopPropagation();
+  $('upload').click();
+});
+$('dropzone').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    $('upload').click();
+  }
+});
+['dragenter', 'dragover'].forEach(ev => $('dropzone').addEventListener(ev, e => {
+  e.preventDefault();
+  $('dropzone').classList.add('dragover');
+}));
+['dragleave', 'drop'].forEach(ev => $('dropzone').addEventListener(ev, e => {
+  e.preventDefault();
+  $('dropzone').classList.remove('dragover');
+}));
+$('dropzone').addEventListener('drop', e => {
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  loadFile(f);
+});
+$('upload').onchange = () => loadFile($('upload').files[0]);
+
+function useSample() {
+  image = null;
+  $('upload').value = '';
+  $('file-name').textContent = 'Geometric sample';
+  run();
+}
+$('sample').onclick = useSample;
+$('header-sample').onclick = useSample;
+
+/* Matrix & SVD controls */
+$('preset').onchange = () => {
+  const a = presets[$('preset').value];
+  if (a) ids.forEach((id, i) => $(id).value = a[i]);
+};
+ids.forEach(id => $(id).oninput = () => $('preset').value = 'custom');
+$('rank').oninput = () => $('ktext').textContent = $('rank').value;
+$('rank').onchange = () => run();
+$('fit-target').onclick = () => run();
+$('target-kb').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+$('clear-target').onclick = () => { $('target-kb').value = ''; $('target-note').textContent = ''; run(); };
+$('run').onclick = run;
+
+async function run() {
+  if ($('run').disabled) return;
+  $('run').disabled = true;
+  $('status').className = 'status';
+  $('status').textContent = 'Calculating…';
+  try {
+    if (ids.some(id => !$(id).value.trim())) throw Error('Fill all four matrix values.');
+    const a = ids.map(id => Number($(id).value));
+    const targetVal = $('target-kb').value.trim();
+    const response = await fetch('/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        matrix: [a.slice(0, 2), a.slice(2)],
+        image,
+        k: Number($('rank').value),
+        target_kb: targetVal ? Number(targetVal) : null
+      })
+    });
+    const r = await response.json();
+    if (!response.ok) throw Error(r.error || 'Failed');
+    const m = r.math, c = r.compression;
+    const qual = c.output_quality != null ? c.output_quality : 65;
+
+    /* Images */
+    $('original').src = r.original_image;
+    $('original-grid').src = r.original_image;
+    $('compressed').src = r.compressed_image;
+    $('compressed-grid').src = r.compressed_image;
+    $('download-compress').href = r.compressed_image;
+    $('download-compress').hidden = false;
+
+    if (r.transformed_image) {
+      $('transformed').src = r.transformed_image;
+      $('transformed').hidden = false;
+      $('transformed-grid').src = r.transformed_image;
+      $('transformed-grid').hidden = false;
+      $('download-transform').href = r.transformed_image;
+      $('download-transform').hidden = false;
+      const tNote = 'Nearest-neighbour sampling; edges can crop.';
+      $('transform-note').textContent = tNote;
+      $('transform-note-grid').textContent = tNote;
+    } else {
+      $('transformed').removeAttribute('src');
+      $('transformed').hidden = true;
+      $('transformed-grid').removeAttribute('src');
+      $('transformed-grid').hidden = true;
+      $('download-transform').hidden = true;
+      const sNote = 'Singular matrix: inverse image mapping unavailable.';
+      $('transform-note').textContent = sNote;
+      $('transform-note-grid').textContent = sNote;
+    }
+
+    /* Slider & Matrix stats */
+    $('rank').max = c.max_rank;
+    $('rank').value = c.k;
+    $('ktext').textContent = c.k;
+    $('kmax').textContent = 'Max ' + c.max_rank;
+    if (c.target_note) {
+      $('target-note').textContent = c.target_note;
+      $('target-note').className = c.target_met ? 'target-note' : 'target-note warn';
+    } else {
+      $('target-note').textContent = '';
+      $('target-note').className = 'target-note';
+    }
+    $('matrix-tag').textContent = 'det = ' + n(m.det);
+
+    $('det').textContent = n(m.det);
+    $('rn').textContent = m.rank + ' / ' + m.nullity;
+    $('energy').textContent = c.energy.toFixed(1) + '%';
+    $('reduction').textContent = c.reduction.toFixed(1) + '%';
+    $('mse-val').textContent = c.mse.toFixed(1);
+
+    /* Size metrics */
+    const filePct = c.file_reduction;
+    const fileLabel = filePct >= 0 ? filePct.toFixed(1) + '% smaller' : Math.abs(filePct).toFixed(1) + '% larger';
+    $('dims').textContent = 'Analyzed image: ' + r.shape.join(' × ') + ' px · Raw grayscale matrix: ' + fmtBytes(c.original_raw_bytes) + (c.uploaded_bytes != null ? ' · Original uploaded file: ' + fmtBytes(c.uploaded_bytes) : '');
+    $('dims-grid').textContent = r.shape.join(' × ') + ' px · ' + fmtBytes(c.original_jpeg_bytes) + ' JPEG';
+    $('compress-note-grid').textContent = fmtBytes(c.compressed_bytes) + ' JPEG (' + fileLabel + ')';
+    $('compressed-badge').textContent = 'Compressed · JPEG k=' + c.k;
+
+    $('actual-size').textContent = fmtBytes(c.original_jpeg_bytes);
+    $('actual-size-sub').textContent = c.original_jpeg_bytes.toLocaleString() + ' bytes' + (c.uploaded_bytes != null ? ' (uploaded: ' + fmtBytes(c.uploaded_bytes) + ')' : ' · raw ' + fmtBytes(c.original_raw_bytes));
+
+    $('compressed-size').textContent = fmtBytes(c.compressed_bytes);
+    $('compressed-size-sub').textContent = c.compressed_bytes.toLocaleString() + ' bytes · JPEG q=' + qual + ' · k=' + c.k;
+
+    $('file-reduction').textContent = filePct >= 0 ? filePct.toFixed(1) + '%' : '+' + Math.abs(filePct).toFixed(1) + '%';
+    $('file-reduction').className = filePct >= 0 ? 'pos' : 'warn';
+    $('file-reduction-sub').textContent = filePct >= 0
+      ? 'Saved ' + fmtBytes(c.original_jpeg_bytes - c.compressed_bytes) + ' vs JPEG · SVD ' + c.reduction.toFixed(1) + '%'
+      : 'JPEG grew ' + fmtBytes(c.compressed_bytes - c.original_jpeg_bytes) + ' · SVD factor reduction ' + c.reduction.toFixed(1) + '%';
+
+    $('storage').textContent = c.original_values.toLocaleString() + ' pixel values → ' + c.factor_values.toLocaleString() + ' SVD factor values (' + c.reduction.toFixed(1) + '% ' + (c.reduction >= 0 ? 'reduction' : 'increase') + '). JPEG: ' + fmtBytes(c.original_jpeg_bytes) + ' → ' + fmtBytes(c.compressed_bytes) + ' (' + fileLabel + ').';
+
+    /* Singular value bars */
+    $('graph').replaceChildren(...c.singular_values.map((v, i) => {
+      const e = document.createElement('div');
+      e.className = 'bar';
+      e.style.height = (100 * v / (c.singular_values[0] || 1)) + '%';
+      e.style.opacity = i < c.k ? '1' : '.22';
+      e.title = 'σ' + (i + 1) + ': ' + n(v);
+      return e;
+    }));
+
+    /* All 10 math modules */
+    const rows = m.recoveries.map(s => '<tr><td>' + esc(s.method) + '</td><td>' + esc(s.value ? arr(s.value) : '—') + '</td><td>' + esc(s.status + (s.iterations ? ' (' + s.iterations + ' steps)' : '')) + '</td><td>' + esc(n(s.residual)) + '</td></tr>').join('');
+    let html = card('1 · Scalars and vectors', p('A grayscale pixel is a scalar from 0 to 255. Each image row is a vector.') + pre('Top-left pixel values: ' + arr(r.pixel_sample)), true);
+    html += card('2 · Vector spaces, basis and dimension', p('Independent columns of A form a basis for its range.') + pre('Basis vectors: ' + arr(m.basis) + '\nDimension: ' + m.rank));
+    html += card('3 · Matrix, determinant and inverse', pre('A = ' + arr([a.slice(0, 2), a.slice(2)]) + '\ndet(A) = ' + n(m.det) + '\nA⁻¹ = ' + (m.inverse ? arr(m.inverse) : 'Does not exist') + (m.inverse ? '\nVerification ||A A⁻¹ − I||max = ' + n(m.inverse_error) : '')));
+    html += card('4 · Linear transformations and rank-nullity', pre('x = ' + arr(m.original) + '; Ax = ' + arr(m.mapped) + '\nRREF = ' + arr(m.rref) + '\nRank + nullity = ' + m.rank + ' + ' + m.nullity + ' = 2\nNull-space basis: ' + arr(m.null_basis)) + p('The example coordinate is measured about the image center.'));
+    html += card('5 · Systems of linear equations', p('Solve Ax = b to recover the known coordinate [2, 3]. Iterative methods may not converge for every matrix.') + (rows ? '<div class="scroll"><table><thead><tr><th>Method</th><th>Recovered x</th><th>Status</th><th>Residual</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : p('No unique recovered coordinate for this matrix.')) + (m.lu ? pre('P = ' + arr(m.lu.P) + '\nL = ' + arr(m.lu.L) + '\nU = ' + arr(m.lu.U) + '\n||PA − LU|| = ' + n(m.lu.error)) : ''));
+    html += card('6 · Eigenvalues and eigenvectors', p('Av = λv: an eigenvector stays on its original line (or complex eigendirection).') + pre(m.eigs.map(e => 'λ = ' + e.value + ', v = ' + arr(e.vector) + ', residual = ' + n(e.residual)).join('\n')));
+    html += card('7 · Theory of equations I', p('Characteristic coefficients correspond to the quadratic λ² − trace(A)λ + det(A). Vieta: root sum = trace, root product = determinant.') + pre('Coefficients: ' + arr(m.polynomial) + '\nRoots: ' + arr(m.roots) + '\nSum: ' + m.sum + '; product: ' + m.product + '\nRoot residuals: ' + arr(m.root_residual)));
+    html += card('8 · Theory of equations II', p('Shift each root by 1: μ = λ + 1. Substitute λ = μ − 1 into the original polynomial.') + pre('Shifted polynomial coefficients: ' + arr(m.shifted) + '\nShifted roots: ' + arr(m.shifted_roots)));
+    html += card('9 · Reciprocal equations', m.reciprocal ? p('With det(A) = 1, nonzero roots have product 1. Divide the equation by λ to obtain λ + 1/λ = trace(A). The quadratic formula then gives both reciprocal roots.') + pre('Trace: ' + n(m.trace) + '\nReciprocal pair: ' + arr(m.roots)) : p('This matrix does not have determinant 1. Select the Reciprocal matrix preset to demonstrate a symmetric quadratic.'));
+    html += card('10 · Singular Value Decomposition', p('A grayscale matrix X is decomposed into UΣVᵀ. Keep the largest k singular values and reconstruct an approximation.') + pre('k = ' + c.k + '\nOriginal values = ' + c.original_values + ' (raw: ' + fmtBytes(c.original_raw_bytes) + ')\nStored factor values = ' + c.factor_values + ' (' + c.reduction.toFixed(1) + '% reduction)\nActual JPEG size = ' + fmtBytes(c.original_jpeg_bytes) + ' (' + c.original_jpeg_bytes.toLocaleString() + ' bytes)\nCompressed JPEG size = ' + fmtBytes(c.compressed_bytes) + ' (' + c.compressed_bytes.toLocaleString() + ' bytes, q=' + qual + ')\nFile size change = ' + fileLabel + '\nPixel MSE = ' + n(c.mse)), true);
+    $('results').innerHTML = html;
+
+    $('status').textContent = 'Analysis complete.';
+  } catch (e) {
+    $('status').textContent = e.message;
+    $('status').className = 'status error';
+  } finally {
+    $('run').disabled = false;
+  }
+}
+
+run();
+</script>
+</body>
+</html>
